@@ -1,0 +1,53 @@
+name: Build I2217 Droidspaces kernel candidate
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git curl python3 python-is-python3 bc bison flex build-essential libssl-dev libelf-dev libncurses-dev cpio rsync lz4 unzip zip patch
+          mkdir -p "$HOME/bin"
+          curl -fsSL https://storage.googleapis.com/git-repo-downloads/repo -o "$HOME/bin/repo"
+          chmod +x "$HOME/bin/repo"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+          git config --global user.name 'Kernel CI'
+          git config --global user.email 'kernel-ci@example.invalid'
+          df -h
+
+      - name: Compile and check exported symbol CRCs
+        run: |
+          bash build-droidspaces-i2217.sh "$GITHUB_WORKSPACE/manifest_14517425.xml" "$RUNNER_TEMP/i2217-build"
+
+      - name: Upload kernel candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: i2217-kernel-candidate-NOT-FLASHABLE
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/i2217-build/dist-droidspaces/Image*
+            ${{ runner.temp }}/i2217-build/droidspaces-kernel.diff
+            ${{ runner.temp }}/i2217-build/droidspaces-patch-revision.txt
+            ${{ runner.temp }}/i2217-build/droidspaces-build.log
+
+      - name: Upload diagnostic logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-diagnostics
+          if-no-files-found: ignore
+          path: |
+            ${{ runner.temp }}/i2217-build/*build.log
+            ${{ runner.temp }}/i2217-build/droidspaces-kernel.diff
+            
