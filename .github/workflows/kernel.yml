@@ -1,19 +1,20 @@
 name: Build I2217 Droidspaces kernel candidate
-
 on:
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   build:
     runs-on: ubuntu-22.04
     timeout-minutes: 350
-
     steps:
-      - uses: actions/checkout@v7
-
+      - uses: actions/checkout@v5
+      - name: Free disk space for kernel build
+        run: |
+          df -h
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup
+          df -h
+          free -h
       - name: Install build prerequisites
         run: |
           sudo apt-get update
@@ -25,29 +26,28 @@ jobs:
           git config --global user.name 'Kernel CI'
           git config --global user.email 'kernel-ci@example.invalid'
           df -h
-
       - name: Compile and check exported symbol CRCs
         run: |
           bash build-droidspaces-i2217.sh "$GITHUB_WORKSPACE/manifest_14517425.xml" "$RUNNER_TEMP/i2217-build"
-
-      - name: Upload kernel candidate
-        uses: actions/upload-artifact@v7
+      - name: Upload verified-by-script candidate and reports
+        uses: actions/upload-artifact@v6
         with:
           name: i2217-kernel-candidate-NOT-FLASHABLE
           if-no-files-found: error
           path: |
             ${{ runner.temp }}/i2217-build/dist-droidspaces/Image*
             ${{ runner.temp }}/i2217-build/droidspaces-kernel.diff
+            ${{ runner.temp }}/i2217-build/stock-Module.symvers
             ${{ runner.temp }}/i2217-build/droidspaces-patch-revision.txt
             ${{ runner.temp }}/i2217-build/droidspaces-build.log
-
       - name: Upload diagnostic logs
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: build-diagnostics
           if-no-files-found: ignore
           path: |
             ${{ runner.temp }}/i2217-build/*build.log
             ${{ runner.temp }}/i2217-build/droidspaces-kernel.diff
+            ${{ runner.temp }}/i2217-build/stock-Module.symvers
             
