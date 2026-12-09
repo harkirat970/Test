@@ -15,6 +15,14 @@ jobs:
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup
           df -h
           free -h
+          - name: Increase swap memory
+          run: |
+            sudo fallocate -l 24G /kernel-swapfile
+            sudo chmod 600 /kernel-swapfile
+            sudo mkswap /kernel-swapfile
+            sudo swapon /kernel-swapfile
+            free -h
+           swapon --show
       - name: Install build prerequisites
         run: |
           sudo apt-get update
