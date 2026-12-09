@@ -12,7 +12,7 @@ jobs:
     timeout-minutes: 350
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install build prerequisites
         run: |
@@ -31,7 +31,7 @@ jobs:
           bash build-droidspaces-i2217.sh "$GITHUB_WORKSPACE/manifest_14517425.xml" "$RUNNER_TEMP/i2217-build"
 
       - name: Upload kernel candidate
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: i2217-kernel-candidate-NOT-FLASHABLE
           if-no-files-found: error
